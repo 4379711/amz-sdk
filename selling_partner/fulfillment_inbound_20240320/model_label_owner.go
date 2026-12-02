@@ -11,6 +11,7 @@ type LabelOwner string
 
 // List of LabelOwner
 const (
+	// LABELOWNER_AMAZON is unavailable for US and CA inbound requests.
 	LABELOWNER_AMAZON LabelOwner = "AMAZON"
 	LABELOWNER_SELLER LabelOwner = "SELLER"
 	LABELOWNER_NONE   LabelOwner = "NONE"

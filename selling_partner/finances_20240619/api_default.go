@@ -13,29 +13,50 @@ import (
 type DefaultAPIService service
 
 type ApiListTransactionsRequest struct {
-	ctx           context.Context
-	ApiService    *DefaultAPIService
-	postedAfter   *time.Time
-	postedBefore  *time.Time
-	marketplaceId *string
-	nextToken     *string
+	ctx                    context.Context
+	ApiService             *DefaultAPIService
+	postedAfter            *time.Time
+	postedBefore           *time.Time
+	marketplaceId          *string
+	transactionStatus      *string
+	relatedIdentifierName  *string
+	relatedIdentifierValue *string
+	nextToken              *string
 }
 
-// A date used for selecting transactions posted after (or at) a specified time. The date-time must be no later than two minutes before the request was submitted, in ISO 8601 date time format.
+// PostedAfter filters by the earliest posting time. It is required unless a related identifier is supplied.
 func (r ApiListTransactionsRequest) PostedAfter(postedAfter time.Time) ApiListTransactionsRequest {
 	r.postedAfter = &postedAfter
 	return r
 }
 
-// A date used for selecting transactions posted before (but not at) a specified time. The date-time must be later than PostedAfter and no later than two minutes before the request was submitted, in ISO 8601 date time format. If PostedAfter and PostedBefore are more than 180 days apart, no transactions are returned. You must specify the PostedAfter parameter if you specify the PostedBefore parameter. Default: Now minus two minutes.
+// PostedBefore filters by the exclusive upper posting time. The default is two minutes before the request.
 func (r ApiListTransactionsRequest) PostedBefore(postedBefore time.Time) ApiListTransactionsRequest {
 	r.postedBefore = &postedBefore
 	return r
 }
 
-// A string token used to select Marketplace ID.
+// MarketplaceId filters by marketplace. Omit it to retrieve US merchant-fulfilled orders.
 func (r ApiListTransactionsRequest) MarketplaceId(marketplaceId string) ApiListTransactionsRequest {
 	r.marketplaceId = &marketplaceId
+	return r
+}
+
+// TransactionStatus filters by DEFERRED, RELEASED, or DEFERRED_RELEASED.
+func (r ApiListTransactionsRequest) TransactionStatus(transactionStatus string) ApiListTransactionsRequest {
+	r.transactionStatus = &transactionStatus
+	return r
+}
+
+// RelatedIdentifierName selects FINANCIAL_EVENT_GROUP_ID, ORDER_ID, or SETTLEMENT_ID.
+func (r ApiListTransactionsRequest) RelatedIdentifierName(relatedIdentifierName string) ApiListTransactionsRequest {
+	r.relatedIdentifierName = &relatedIdentifierName
+	return r
+}
+
+// RelatedIdentifierValue sets the value of the selected identifier.
+func (r ApiListTransactionsRequest) RelatedIdentifierValue(relatedIdentifierValue string) ApiListTransactionsRequest {
+	r.relatedIdentifierValue = &relatedIdentifierValue
 	return r
 }
 
@@ -76,78 +97,230 @@ func (a *DefaultAPIService) ListTransactions(ctx context.Context) ApiListTransac
 //
 //	@return ListTransactionsResponse
 func (a *DefaultAPIService) ListTransactionsExecute(r ApiListTransactionsRequest) (*ListTransactionsResponseWrapper, *http.Response, error) {
-	var (
-		localVarHTTPMethod  = http.MethodGet
-		localVarPostBody    interface{}
-		formFiles           []formFile
-		localVarReturnValue *ListTransactionsResponseWrapper
-	)
-
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DefaultAPIService.ListTransactions")
-	if err != nil {
-		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	if (r.relatedIdentifierName == nil) != (r.relatedIdentifierValue == nil) {
+		return nil, nil, reportError("relatedIdentifierName and relatedIdentifierValue must be specified together")
+	}
+	if r.postedAfter == nil && r.relatedIdentifierName == nil {
+		return nil, nil, reportError("postedAfter is required when no related identifier is specified")
 	}
 
-	localVarPath := localBasePath + "/finances/2024-06-19/transactions"
-
-	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := url.Values{}
-	localVarFormParams := url.Values{}
-	if r.postedAfter == nil {
-		return localVarReturnValue, nil, reportError("postedAfter is required and must be specified")
+	query := url.Values{}
+	if r.postedAfter != nil {
+		parameterAddToHeaderOrQuery(query, "postedAfter", r.postedAfter, "", "")
 	}
-
-	parameterAddToHeaderOrQuery(localVarQueryParams, "postedAfter", r.postedAfter, "", "")
 	if r.postedBefore != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "postedBefore", r.postedBefore, "", "")
+		parameterAddToHeaderOrQuery(query, "postedBefore", r.postedBefore, "", "")
 	}
 	if r.marketplaceId != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "marketplaceId", r.marketplaceId, "", "")
+		query.Set("marketplaceId", *r.marketplaceId)
+	}
+	if r.transactionStatus != nil {
+		query.Set("transactionStatus", *r.transactionStatus)
+	}
+	if r.relatedIdentifierName != nil {
+		query.Set("relatedIdentifierName", *r.relatedIdentifierName)
+		query.Set("relatedIdentifierValue", *r.relatedIdentifierValue)
 	}
 	if r.nextToken != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "nextToken", r.nextToken, "", "")
-	}
-	// to determine the Content-Type header
-	localVarHTTPContentTypes := []string{}
-
-	// set Content-Type header
-	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
-	if localVarHTTPContentType != "" {
-		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+		query.Set("nextToken", *r.nextToken)
 	}
 
-	// to determine the Accept header
-	localVarHTTPHeaderAccepts := []string{"application/json"}
+	return executeFinancesList[ListTransactionsResponseWrapper](a.client, r.ctx, "ListTransactions", "transactions", query)
+}
 
-	// set Accept header
-	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
-	if localVarHTTPHeaderAccept != "" {
-		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+type ApiListBalancesRequest struct {
+	ctx            context.Context
+	ApiService     *DefaultAPIService
+	marketplaceIds *[]string
+	balanceType    *string
+	accountType    *string
+	asOfDate       *string
+	nextToken      *string
+}
+
+// MarketplaceIds limits balances to the selected marketplaces.
+func (r ApiListBalancesRequest) MarketplaceIds(marketplaceIds []string) ApiListBalancesRequest {
+	r.marketplaceIds = &marketplaceIds
+	return r
+}
+
+// BalanceType limits results to the selected balance type.
+func (r ApiListBalancesRequest) BalanceType(balanceType string) ApiListBalancesRequest {
+	r.balanceType = &balanceType
+	return r
+}
+
+// AccountType limits results to the selected account type.
+func (r ApiListBalancesRequest) AccountType(accountType string) ApiListBalancesRequest {
+	r.accountType = &accountType
+	return r
+}
+
+// AsOfDate requests a historical balance for a date in YYYY-MM-DD format.
+func (r ApiListBalancesRequest) AsOfDate(asOfDate string) ApiListBalancesRequest {
+	r.asOfDate = &asOfDate
+	return r
+}
+
+// NextToken retrieves the next page with the same filters as the previous page.
+func (r ApiListBalancesRequest) NextToken(nextToken string) ApiListBalancesRequest {
+	r.nextToken = &nextToken
+	return r
+}
+
+func (r ApiListBalancesRequest) Execute() (*ListBalancesResponse, *http.Response, error) {
+	return r.ApiService.ListBalancesExecute(r)
+}
+
+// ListBalances retrieves current or historical balances by account and marketplace.
+func (a *DefaultAPIService) ListBalances(ctx context.Context) ApiListBalancesRequest {
+	return ApiListBalancesRequest{ApiService: a, ctx: ctx}
+}
+
+func (a *DefaultAPIService) ListBalancesExecute(r ApiListBalancesRequest) (*ListBalancesResponse, *http.Response, error) {
+	query := url.Values{}
+	if r.marketplaceIds != nil {
+		parameterAddToHeaderOrQuery(query, "marketplaceIds", r.marketplaceIds, "form", "csv")
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if r.balanceType != nil {
+		query.Set("balanceType", *r.balanceType)
+	}
+	if r.accountType != nil {
+		query.Set("accountType", *r.accountType)
+	}
+	if r.asOfDate != nil {
+		query.Set("asOfDate", *r.asOfDate)
+	}
+	if r.nextToken != nil {
+		query.Set("nextToken", *r.nextToken)
+	}
+	return executeFinancesList[ListBalancesResponse](a.client, r.ctx, "ListBalances", "balances", query)
+}
+
+type ApiListSummaryRequest struct {
+	ctx                    context.Context
+	ApiService             *DefaultAPIService
+	marketplaceIds         *[]string
+	accountType            *string
+	relatedIdentifierName  *string
+	relatedIdentifierValue *string
+	periodStart            *string
+	periodEnd              *string
+	nextToken              *string
+}
+
+// MarketplaceIds limits summaries to the selected marketplaces.
+func (r ApiListSummaryRequest) MarketplaceIds(marketplaceIds []string) ApiListSummaryRequest {
+	r.marketplaceIds = &marketplaceIds
+	return r
+}
+
+// AccountType limits results to the selected account type.
+func (r ApiListSummaryRequest) AccountType(accountType string) ApiListSummaryRequest {
+	r.accountType = &accountType
+	return r
+}
+
+// RelatedIdentifierName selects the settlement identifier type, SETTLEMENT_ID.
+func (r ApiListSummaryRequest) RelatedIdentifierName(relatedIdentifierName string) ApiListSummaryRequest {
+	r.relatedIdentifierName = &relatedIdentifierName
+	return r
+}
+
+// RelatedIdentifierValue sets the settlement ID to look up.
+func (r ApiListSummaryRequest) RelatedIdentifierValue(relatedIdentifierValue string) ApiListSummaryRequest {
+	r.relatedIdentifierValue = &relatedIdentifierValue
+	return r
+}
+
+// PeriodStart sets the inclusive start date in YYYY-MM-DD format.
+func (r ApiListSummaryRequest) PeriodStart(periodStart string) ApiListSummaryRequest {
+	r.periodStart = &periodStart
+	return r
+}
+
+// PeriodEnd sets the inclusive end date in YYYY-MM-DD format.
+func (r ApiListSummaryRequest) PeriodEnd(periodEnd string) ApiListSummaryRequest {
+	r.periodEnd = &periodEnd
+	return r
+}
+
+// NextToken retrieves the next page with the same filters as the previous page.
+func (r ApiListSummaryRequest) NextToken(nextToken string) ApiListSummaryRequest {
+	r.nextToken = &nextToken
+	return r
+}
+
+func (r ApiListSummaryRequest) Execute() (*SummaryResponse, *http.Response, error) {
+	return r.ApiService.ListSummaryExecute(r)
+}
+
+// ListSummary retrieves financial summaries by date range or settlement ID.
+func (a *DefaultAPIService) ListSummary(ctx context.Context) ApiListSummaryRequest {
+	return ApiListSummaryRequest{ApiService: a, ctx: ctx}
+}
+
+func (a *DefaultAPIService) ListSummaryExecute(r ApiListSummaryRequest) (*SummaryResponse, *http.Response, error) {
+	query := url.Values{}
+	if r.marketplaceIds != nil {
+		parameterAddToHeaderOrQuery(query, "marketplaceIds", r.marketplaceIds, "form", "csv")
+	}
+	if r.accountType != nil {
+		query.Set("accountType", *r.accountType)
+	}
+	if r.relatedIdentifierName != nil {
+		query.Set("relatedIdentifierName", *r.relatedIdentifierName)
+	}
+	if r.relatedIdentifierValue != nil {
+		query.Set("relatedIdentifierValue", *r.relatedIdentifierValue)
+	}
+	if r.periodStart != nil {
+		query.Set("periodStart", *r.periodStart)
+	}
+	if r.periodEnd != nil {
+		query.Set("periodEnd", *r.periodEnd)
+	}
+	if r.nextToken != nil {
+		query.Set("nextToken", *r.nextToken)
+	}
+	return executeFinancesList[SummaryResponse](a.client, r.ctx, "ListSummary", "summary", query)
+}
+
+func executeFinancesList[T any](client *APIClient, ctx context.Context, operation string, resource string, query url.Values) (*T, *http.Response, error) {
+	basePath, err := client.cfg.ServerURLWithContext(ctx, "DefaultAPIService."+operation)
 	if err != nil {
-		return localVarReturnValue, nil, err
+		return nil, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarHTTPResponse, err := a.client.callAPI(req)
-	if err != nil || localVarHTTPResponse == nil {
-		return localVarReturnValue, localVarHTTPResponse, err
-	}
-
-	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
-	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	headers := map[string]string{"Accept": "application/json"}
+	path := basePath + "/finances/2024-06-19/" + resource
+	request, err := client.prepareRequest(ctx, path, http.MethodGet, nil, headers, query, nil, nil)
 	if err != nil {
-		return localVarReturnValue, localVarHTTPResponse, err
+		return nil, nil, err
 	}
 
-	if localVarHTTPResponse.StatusCode >= 400 {
-		err = &GenericOpenAPIError{
-			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+	response, err := client.callAPI(request)
+	if err != nil || response == nil {
+		return nil, response, err
+	}
+
+	body, err := io.ReadAll(response.Body)
+	response.Body.Close()
+	response.Body = io.NopCloser(bytes.NewReader(body))
+	if err != nil {
+		return nil, response, err
+	}
+
+	if response.StatusCode >= 400 {
+		apiError := &GenericOpenAPIError{body: body, error: response.Status}
+		var errorList ErrorList
+		if client.decode(&errorList, body, response.Header.Get("Content-Type")) == nil && len(errorList.Errors) > 0 {
+			apiError.model = errorList
 		}
-	} else {
-		err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+		return nil, response, apiError
 	}
-	return localVarReturnValue, localVarHTTPResponse, err
+
+	var result *T
+	err = client.decode(&result, body, response.Header.Get("Content-Type"))
+	return result, response, err
 }

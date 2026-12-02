@@ -9,8 +9,6 @@ var _ MappedNullable = &SpecialEvent{}
 
 // SpecialEvent struct for SpecialEvent
 type SpecialEvent struct {
-	// Deprecated. The factor used to boost the recommended budget.
-	BudgetModifier *float32 `json:"budgetModifier,omitempty"`
 	// The end date of the special event in YYYYMMDD format.
 	EndDate *string `json:"endDate,omitempty"`
 	// Recommended daily budget for the new campaign during the special event period.
@@ -39,38 +37,6 @@ func NewSpecialEvent() *SpecialEvent {
 func NewSpecialEventWithDefaults() *SpecialEvent {
 	this := SpecialEvent{}
 	return &this
-}
-
-// GetBudgetModifier returns the BudgetModifier field value if set, zero value otherwise.
-func (o *SpecialEvent) GetBudgetModifier() float32 {
-	if o == nil || IsNil(o.BudgetModifier) {
-		var ret float32
-		return ret
-	}
-	return *o.BudgetModifier
-}
-
-// GetBudgetModifierOk returns a tuple with the BudgetModifier field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *SpecialEvent) GetBudgetModifierOk() (*float32, bool) {
-	if o == nil || IsNil(o.BudgetModifier) {
-		return nil, false
-	}
-	return o.BudgetModifier, true
-}
-
-// HasBudgetModifier returns a boolean if a field has been set.
-func (o *SpecialEvent) HasBudgetModifier() bool {
-	if o != nil && !IsNil(o.BudgetModifier) {
-		return true
-	}
-
-	return false
-}
-
-// SetBudgetModifier gets a reference to the given float32 and assigns it to the BudgetModifier field.
-func (o *SpecialEvent) SetBudgetModifier(v float32) {
-	o.BudgetModifier = &v
 }
 
 // GetEndDate returns the EndDate field value if set, zero value otherwise.
@@ -267,9 +233,6 @@ func (o *SpecialEvent) SetBenchmark(v Benchmark) {
 
 func (o SpecialEvent) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	if !IsNil(o.BudgetModifier) {
-		toSerialize["budgetModifier"] = o.BudgetModifier
-	}
 	if !IsNil(o.EndDate) {
 		toSerialize["endDate"] = o.EndDate
 	}

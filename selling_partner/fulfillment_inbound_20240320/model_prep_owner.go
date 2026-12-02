@@ -11,6 +11,7 @@ type PrepOwner string
 
 // List of PrepOwner
 const (
+	// PREPOWNER_AMAZON is unavailable for US and CA inbound requests.
 	PREPOWNER_AMAZON PrepOwner = "AMAZON"
 	PREPOWNER_SELLER PrepOwner = "SELLER"
 	PREPOWNER_NONE   PrepOwner = "NONE"

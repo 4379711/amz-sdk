@@ -10,7 +10,7 @@ var _ MappedNullable = &GetOffersResult{}
 // GetOffersResult The payload for the getListingOffers and getItemOffers operations.
 type GetOffersResult struct {
 	// A marketplace identifier.
-	MarketplaceID string `json:"MarketplaceID"`
+	MarketplaceID string `json:"marketplaceId"`
 	// The Amazon Standard Identification Number (ASIN) of the item.
 	ASIN *string `json:"ASIN,omitempty"`
 	// The stock keeping unit (SKU) of the item.
@@ -259,7 +259,7 @@ func (o *GetOffersResult) SetOffers(v []OfferDetail) {
 
 func (o GetOffersResult) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["MarketplaceID"] = o.MarketplaceID
+	toSerialize["marketplaceId"] = o.MarketplaceID
 	if !IsNil(o.ASIN) {
 		toSerialize["ASIN"] = o.ASIN
 	}

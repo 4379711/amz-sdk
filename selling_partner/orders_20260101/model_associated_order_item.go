@@ -13,8 +13,11 @@ type AssociatedOrderItem struct {
 	OrderId *string `json:"orderId,omitempty"`
 	// The order item identifier of the associated order item.
 	OrderItemId *string `json:"orderItemId,omitempty"`
-	// The type of association between the order items.  **Possible values**: - `VALUE_ADD_SERVICE` (The associated item is a service order)
+	// The association between the order items, such as VALUE_ADD_SERVICE or WARRANTY.
 	AssociationType *string `json:"associationType,omitempty"`
+	Asin            *string `json:"asin,omitempty"`
+	// PurchasePrice excludes shipping, tax, gift wrap, and promotions.
+	PurchasePrice *Money `json:"purchasePrice,omitempty"`
 }
 
 // NewAssociatedOrderItem instantiates a new AssociatedOrderItem object
@@ -140,6 +143,12 @@ func (o AssociatedOrderItem) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.AssociationType) {
 		toSerialize["associationType"] = o.AssociationType
+	}
+	if !IsNil(o.Asin) {
+		toSerialize["asin"] = o.Asin
+	}
+	if !IsNil(o.PurchasePrice) {
+		toSerialize["purchasePrice"] = o.PurchasePrice
 	}
 	return toSerialize, nil
 }

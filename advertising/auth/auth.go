@@ -493,7 +493,23 @@ func (h *headerInjector) RoundTrip(req *http.Request) (*http.Response, error) {
 
 func (h *headerInjector) setAuthHeaders(req *http.Request, tk string) {
 	req.Header.Set("Authorization", "Bearer "+tk)
-	req.Header.Set("Amazon-Advertising-API-ClientId", h.auth.ClientID)
+	const v1BasePath = "/adsApi/v1/"
+	path := req.URL.EscapedPath()
+	if i := strings.LastIndex(path, v1BasePath); i >= 0 {
+		req.Header.Set("Amazon-Ads-ClientId", h.auth.ClientID)
+		operation := path[i+len(v1BasePath):]
+		switch operation {
+		case "create/reports", "retrieve/reports", "delete/reports",
+			"create/streamSubscriptions", "retrieve/streamSubscriptions",
+			"query/streamSubscriptions", "delete/streamSubscriptions":
+			// These operations resolve account access from the body or by previously issued IDs.
+			req.Header.Del("Amazon-Advertising-API-ClientId")
+			req.Header.Del("Amazon-Advertising-API-Scope")
+			return
+		}
+	} else {
+		req.Header.Set("Amazon-Advertising-API-ClientId", h.auth.ClientID)
+	}
 	req.Header.Set("Amazon-Advertising-API-Scope", h.auth.ProfileId)
 }
 

@@ -8,7 +8,7 @@
 
 [![Go](https://img.shields.io/badge/Go-1.26%2B-00ADD8?logo=go)](https://go.dev/)
 [![Amazon Ads](https://img.shields.io/badge/Amazon%20Ads-SP%20%C2%B7%20SB%20%C2%B7%20SD-FF9900)](https://advertising.amazon.com/API/docs/zh-cn/)
-[![Selling Partner](https://img.shields.io/badge/SP--API-v0%20%C2%B7%20v3-FF9900)](https://developer-docs.amazon.com/sp-api/)
+[![Selling Partner](https://img.shields.io/badge/Amazon-Selling%20Partner%20API-FF9900)](https://developer-docs.amazon.com/sp-api/)
 
 </div>
 
@@ -36,8 +36,8 @@
 
 `amzsdk` 是一个 Go SDK，把**两大类亚马逊 HTTP API** 统一收敛在一致的 client 接口下：
 
-- **Amazon Ads** —— Sponsored Products v3、Sponsored Brands v4、Sponsored Display v1、Profiles v2、Reports v3、Portfolios、Product Metadata / Eligibility、AMS。
-- **Selling Partner（SP-API）** —— Orders(v0 + 2026)、Inventory、Reports、Catalog、Listings、Feeds、FBA Inbound（含 2024 新版）、Finances v0 + 2024、Pricing、Promotions、Shipping、Easy Ship、A+ Content、Messaging、Notifications、Vendor 系列，共 40+ 个生成自官方 OpenAPI 的 client 包。
+- **Amazon Ads** —— Sponsored Products v3、Sponsored Brands v3 和 v4、Sponsored Display v1、Profiles v2、Unified Reporting、Amazon Marketing Stream v2 和广告实体导出。
+- **Selling Partner（SP-API）** —— 订单、库存、报表、商品目录、Listing、Feed、入库和出库履约、财务、报价、促销、配送、物流追踪、Easy Ship、A+ Content、消息、通知和 Vendor API 等。
 
 两套 API 在 SDK 内部共享：
 
@@ -64,7 +64,7 @@
 
 ### 生成式 client
 
-`advertising/sp_v3`、`sb_v4`、`sd_v1`、`report_v3` 以及大部分 `selling_partner/*` 都是基于亚马逊官方 OpenAPI spec 生成（经轻量后处理）。提供强类型的请求 builder、响应 model 与 `.Execute()` 方法，不需要手写 JSON 编解码。
+多数客户端基于 Amazon OpenAPI 规范生成。客户端包提供强类型的请求构建器、响应模型和 `Execute()` 方法。
 
 ### 可插拔的可观测性
 
@@ -93,24 +93,27 @@ pkg.OnAuthRetry = func(ev pkg.AuthRetryEvent) {
 | `profiles_v2`             | Profiles API（advertiser context）                                              |
 | `portfolios_v3`           | Portfolios CRUD                                                                 |
 | `sp_v3`                   | **Sponsored Products v3** —— 活动、广告组、关键词、商品广告、Targets、否定、Budget rules、Optimization rules、Recommendations |
-| `sb_v4`                   | Sponsored Brands v4                                                             |
-| `sd_v1`                   | Sponsored Display v1                                                            |
-| `report_v3`               | 异步广告报表 —— 申请、下载链接获取、GZIP 下载                                    |
+| `sb_v3`                   | Sponsored Brands 关键词、否定关键词和出价建议                                  |
+| `sb_v4`                   | Sponsored Brands 活动、广告组、广告、创意，以及 Manual Collection 和 Auto Collection 广告 |
+| `sd_v1`                   | Sponsored Display 活动管理、投放和创意。效果数据使用 `report_v1`，实体快照使用 `exports` |
+| `report_v1`               | Unified Reporting，创建、查询和删除异步广告报表                                 |
 | `product_metadata`        | Product Selector，为活动挑选可投放商品                                          |
 | `product_eligibility`     | ASIN / SKU 在 SP / SB / SD 的投放资格校验                                       |
-| `ams`                     | Amazon Marketing Stream 订阅                                                    |
+| `ams_v2`                  | Amazon Marketing Stream v2 订阅管理                                             |
+| `exports`                 | 创建和查询活动、广告组、投放和广告的导出任务                                     |
 
 ### Selling Partner API（`selling_partner/`）
 
-40+ 生成包，覆盖公开 SP-API。重点：
+公开 SP-API 的部分常用包。
 
 - **Catalog & Listings**：`catalog_items_20220401`、`listings_items_20210801`、`listings_restrictions_20210801`、`definitions_product_types_20200901`。
-- **Orders & Fulfillment**：`orders_v0`、`orders_20260101`（2026 新版）、`fulfillment_inbound_v0`、`fulfillment_inbound_20240320`（新版）、`fulfillment_outbound_20200701`、`merchant_fulfillment_v0`、`shipping`、`shipping_v2`、`easy_ship_20220323`。
+- **订单** —— `orders_20260101` 提供订单搜索和详情查询，`orders_v0` 提供发货更新和受监管订单操作。
+- **履约与追踪** —— `fulfillment_inbound_v0`、`fulfillment_inbound_20240320`、`fulfillment_outbound_20200701`、`fulfillment_outbound_20260704`、`merchant_fulfillment_v0`、`shipping`、`shipping_v2`、`easy_ship_20220323` 和 `tracking_20260130`。
 - **Inventory & FBA**：`fba_inventory`、`fba_inbound`、`awd_20240509`、`replenishment20221107`、`supply_sources_20200701`。
 - **Reports & Feeds**：`reports_20210630`、`feeds_20210630`、`data_kiosk_20231115`。
 - **Pricing & Fees**：`product_pricing_v0`、`product_pricing_20220501`、`product_fees_v0`。
 - **Promotions**：`promotions_20251201`（优惠券、Deal、价格折扣、满减/买赠促销）。
-- **Finances**：`finances_v0`、`finances_20240619`、`invoices_api_model_20240619`、`transfers_20240601`、`seller_wallet_20240301`。
+- **财务** —— `finances_20240619` 提供交易、余额和汇总查询，`finances_v0` 提供 `ListFinancialEventGroups`。另有 `invoices_api_model_20240619`、`transfers_20240601` 和 `seller_wallet_20240301`。
 - **Vendor**：`vendor_direct_fulfillment_*`、`vendor_invoices`、`vendor_orders`、`vendor_shipments`、`vendor_transaction_status`。
 - **Notifications / Messaging / Tokens / Sellers / Sales / Application** 等。
 
@@ -127,18 +130,23 @@ amzsdk/
 │   ├── profiles_v2/
 │   ├── portfolios_v3/
 │   ├── sp_v3/                # Sponsored Products v3（最大模块）
+│   ├── sb_v3/
 │   ├── sb_v4/
 │   ├── sd_v1/
-│   ├── report_v3/
+│   ├── report_v1/
 │   ├── product_metadata/
 │   ├── product_eligibility/
-│   └── ams/
+│   ├── ams_v2/
+│   └── exports/
 ├── selling_partner/
 │   ├── auth/                 # SP-API 的 LwA + Bearer client（支持 Beta / AppID）
 │   ├── orders_v0/
 │   ├── orders_20260101/
 │   ├── fba_inventory/
 │   ├── fulfillment_inbound_20240320/
+│   ├── fulfillment_outbound_20260704/
+│   ├── tracking_20260130/
+│   ├── finances_20240619/
 │   ├── reports_20210630/
 │   ├── listings_items_20210801/
 │   ├── promotions_20251201/
@@ -176,7 +184,7 @@ import (
     "github.com/4379711/amz-sdk/advertising/sp_v3"
 
     spAuth "github.com/4379711/amz-sdk/selling_partner/auth"
-    "github.com/4379711/amz-sdk/selling_partner/orders_v0"
+    "github.com/4379711/amz-sdk/selling_partner/orders_20260101"
 )
 ```
 
@@ -357,7 +365,7 @@ func ListCampaigns(ctx context.Context, profileID string) error {
 }
 ```
 
-### Selling Partner —— 查最近一天订单
+### Selling Partner —— 查询最近 24 小时创建的订单
 
 ```go
 import (
@@ -366,7 +374,7 @@ import (
     "time"
 
     spAuth "github.com/4379711/amz-sdk/selling_partner/auth"
-    "github.com/4379711/amz-sdk/selling_partner/orders_v0"
+    "github.com/4379711/amz-sdk/selling_partner/orders_20260101"
     "github.com/4379711/amz-sdk/pkg"
 )
 
@@ -387,16 +395,26 @@ func ListOrders(ctx context.Context) error {
     }
 
     cfg := pkg.NewConfiguration(auth)
-    client := orders_v0.NewAPIClient(cfg)
+    client := orders_20260101.NewAPIClient(cfg)
+    req := client.OrdersAPI.SearchOrders(ctx).
+        MarketplaceIds([]string{pkg.MarketplaceMap["US"]}).
+        CreatedAfter(time.Now().UTC().Add(-24 * time.Hour))
 
-    req := client.OrdersV0API.GetOrders(ctx, []string{pkg.MarketplaceMap["US"]}).
-        CreatedAfter(time.Now().Add(-24 * time.Hour).UTC().Format(time.RFC3339))
-
-    resp, _, err := req.Execute()
-    if err != nil {
-        return fmt.Errorf("拉订单失败: %w", err)
+    count := 0
+    for {
+        resp, _, err := req.Execute()
+        if err != nil {
+            return fmt.Errorf("查询订单失败: %w", err)
+        }
+        count += len(resp.GetOrders())
+        pagination := resp.GetPagination()
+        nextToken := pagination.GetNextToken()
+        if nextToken == "" {
+            break
+        }
+        req = req.PaginationToken(nextToken)
     }
-    fmt.Printf("共 %d 条订单\n", len(resp.GetPayload().Orders))
+    fmt.Printf("共 %d 条订单\n", count)
     return nil
 }
 ```
@@ -410,9 +428,13 @@ func ListOrders(ctx context.Context) error {
 | 拉店铺的广告 profile 列表             | `advertising/profiles_v2`                   | `client.ProfilesAPI.ListProfiles(ctx).Execute()`                          |
 | 列 portfolios                        | `advertising/portfolios_v3`                 | `client.PortfoliosAPI.ListPortfolios(ctx).Execute()`                      |
 | 改活动 / 广告组 / 关键词              | `advertising/sp_v3`                         | `client.{Campaigns,AdGroups,Keywords}API.{Create,Update,Delete}…`         |
-| 下载 SP 广告报表(异步)               | `advertising/report_v3`                     | `CreateAsyncReport` → 轮询 `GetAsyncReport` → 拉 `Url` 指向的 GZIP        |
+| 下载异步广告报表                      | `advertising/report_v1`                    | `ReportsAPI.CreateReport` → 轮询 `RetrieveReport` → 下载 `CompletedReportParts` 中的文件 |
+| 导出当前广告实体                      | `advertising/exports`                      | `ExportsAPI.CampaignExport`（或广告组、投放、广告导出）→ `GetExport`       |
+| 管理 Marketing Stream 订阅           | `advertising/ams_v2`                       | `StreamSubscriptionsAPI.CreateStreamSubscription(ctx)…`                 |
 | ASIN 广告投放资格校验                 | `advertising/product_eligibility`           | `client.ProductEligibilityAPI.ProductEligibility(ctx)...Execute()`        |
-| 列 SP-API 订单                       | `selling_partner/orders_v0`                 | `client.OrdersV0API.GetOrders(ctx, marketplaceIds)…`                      |
+| 查询 SP-API 订单                     | `selling_partner/orders_20260101`           | `client.OrdersAPI.SearchOrders(ctx)…`                                    |
+| 追踪美国站货件                       | `selling_partner/tracking_20260130`        | `client.TrackingAPI.GetShipmentTracking(ctx).Id(id).Execute()`           |
+| 查询交易、余额或财务汇总               | `selling_partner/finances_20240619`        | `DefaultAPI.ListTransactions`、`ListBalances`、`ListSummary`             |
 | 拉 FBA 库存快照                      | `selling_partner/fba_inventory`             | `client.FbaInventoryAPI.GetInventorySummaries(ctx)…`                      |
 | 申请 Selling Partner 报表             | `selling_partner/reports_20210630`          | `client.ReportsAPI.CreateReport(ctx)…` → `GetReport` → `GetReportDocument` |
 | 提交 Feed                            | `selling_partner/feeds_20210630`            | `client.FeedsAPI.CreateFeedDocument` → 上传 → `CreateFeed`               |
@@ -472,7 +494,7 @@ Amazon 的广告 API 和 SP-API 团队各自维护独立的 OpenAPI spec，但�
 
 - 当前版本请以 [releases](https://github.com/4379711/amz-sdk/releases) / [tags](https://github.com/4379711/amz-sdk/tags) 页为准，并固定到最新发布的 tag —— 本 README 特意不写死版本号。
 - `pkg.IAuth` 契约与 `OnTokenRefresh` / `OnAuthRetry` 事件结构视为**稳定 API**。这两处的破坏性变更需要大版本号 + 迁移说明。
-- `advertising/*` 与 `selling_partner/*` 跟随 Amazon OpenAPI spec。Amazon 发新版日期版本（例如 `fulfillment_inbound_20240320` 取代 `fulfillment_inbound_v0`）时，`amzsdk` 是**新增同级包**而非原地替换，老代码不会破。
+- Amazon API 的日期版本各有独立包。因 Amazon 弃用而移除的 SDK 包和操作见迁移指南。 [MIGRATION.md](./MIGRATION.md)
 - 下游 `go.mod` 请固定 tag。开发期 track `main` 没问题，生产部署不推荐。
 
 ---

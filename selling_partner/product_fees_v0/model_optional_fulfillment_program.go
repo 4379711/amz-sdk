@@ -12,14 +12,12 @@ type OptionalFulfillmentProgram string
 // List of OptionalFulfillmentProgram
 const (
 	OPTIONALFULFILLMENTPROGRAM_FBA_CORE OptionalFulfillmentProgram = "FBA_CORE"
-	OPTIONALFULFILLMENTPROGRAM_FBA_SNL  OptionalFulfillmentProgram = "FBA_SNL"
 	OPTIONALFULFILLMENTPROGRAM_FBA_EFN  OptionalFulfillmentProgram = "FBA_EFN"
 )
 
 // All allowed values of OptionalFulfillmentProgram enum
 var AllowedOptionalFulfillmentProgramEnumValues = []OptionalFulfillmentProgram{
 	OPTIONALFULFILLMENTPROGRAM_FBA_CORE,
-	OPTIONALFULFILLMENTPROGRAM_FBA_SNL,
 	OPTIONALFULFILLMENTPROGRAM_FBA_EFN,
 }
 

@@ -255,7 +255,7 @@ type ApiSBTargetingGetTargetableCategoriesRequest struct {
 	nextToken                    *string
 }
 
-// [UPDATE: As of 05/28/2024, &#x60;STREAMING_VIDEO&#x60; is deprecated].   The supply source where the target will be used. Use &#x60;AMAZON&#x60; for placements on Amazon website. Use &#x60;STREAMING_VIDEO&#x60; for off-site video placements such as IMDb TV.
+// SupplySource selects the placement supply for the category query.
 func (r ApiSBTargetingGetTargetableCategoriesRequest) SupplySource(supplySource SBTargetingSupplySource) ApiSBTargetingGetTargetableCategoriesRequest {
 	r.supplySource = &supplySource
 	return r

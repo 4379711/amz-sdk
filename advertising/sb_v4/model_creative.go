@@ -30,8 +30,10 @@ type Creative struct {
 	VideoAssetIds    []string `json:"videoAssetIds,omitempty"`
 	BrandLogoAssetID *string  `json:"brandLogoAssetID,omitempty"`
 	// The headline text. Maximum length of the string is 50 characters for all marketplaces other than Japan, which has a maximum length of 35 characters.
-	Headline       *string         `json:"headline,omitempty"`
-	CreativeStatus *CreativeStatus `json:"creativeStatus,omitempty"`
+	Headline                     *string         `json:"headline,omitempty"`
+	CreativeStatus               *CreativeStatus `json:"creativeStatus,omitempty"`
+	CreativeVersion              *string         `json:"creativeVersion,omitempty"`
+	CreativePropertiesToOptimize []string        `json:"creativePropertiesToOptimize,omitempty"`
 }
 
 // NewCreative instantiates a new Creative object
@@ -647,6 +649,12 @@ func (o Creative) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.CreativeStatus) {
 		toSerialize["creativeStatus"] = o.CreativeStatus
+	}
+	if o.CreativeVersion != nil {
+		toSerialize["creativeVersion"] = o.CreativeVersion
+	}
+	if o.CreativePropertiesToOptimize != nil {
+		toSerialize["creativePropertiesToOptimize"] = o.CreativePropertiesToOptimize
 	}
 	return toSerialize, nil
 }

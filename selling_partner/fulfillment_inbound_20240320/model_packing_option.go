@@ -25,8 +25,6 @@ type PackingOption struct {
 	Status string `json:"status"`
 	// A list of possible configurations for this option.
 	SupportedConfigurations []PackingConfiguration `json:"supportedConfigurations"`
-	// **This field is deprecated**. Use the `shippingRequirements` property under `supportedConfigurations` instead. List of supported shipping modes.
-	SupportedShippingConfigurations []ShippingConfiguration `json:"supportedShippingConfigurations"`
 }
 
 type _PackingOption PackingOption
@@ -35,7 +33,7 @@ type _PackingOption PackingOption
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewPackingOption(discounts []Incentive, fees []Incentive, packingGroups []string, packingOptionId string, status string, supportedConfigurations []PackingConfiguration, supportedShippingConfigurations []ShippingConfiguration) *PackingOption {
+func NewPackingOption(discounts []Incentive, fees []Incentive, packingGroups []string, packingOptionId string, status string, supportedConfigurations []PackingConfiguration) *PackingOption {
 	this := PackingOption{}
 	this.Discounts = discounts
 	this.Fees = fees
@@ -43,7 +41,6 @@ func NewPackingOption(discounts []Incentive, fees []Incentive, packingGroups []s
 	this.PackingOptionId = packingOptionId
 	this.Status = status
 	this.SupportedConfigurations = supportedConfigurations
-	this.SupportedShippingConfigurations = supportedShippingConfigurations
 	return &this
 }
 
@@ -231,30 +228,6 @@ func (o *PackingOption) SetSupportedConfigurations(v []PackingConfiguration) {
 	o.SupportedConfigurations = v
 }
 
-// GetSupportedShippingConfigurations returns the SupportedShippingConfigurations field value
-func (o *PackingOption) GetSupportedShippingConfigurations() []ShippingConfiguration {
-	if o == nil {
-		var ret []ShippingConfiguration
-		return ret
-	}
-
-	return o.SupportedShippingConfigurations
-}
-
-// GetSupportedShippingConfigurationsOk returns a tuple with the SupportedShippingConfigurations field value
-// and a boolean to check if the value has been set.
-func (o *PackingOption) GetSupportedShippingConfigurationsOk() ([]ShippingConfiguration, bool) {
-	if o == nil {
-		return nil, false
-	}
-	return o.SupportedShippingConfigurations, true
-}
-
-// SetSupportedShippingConfigurations sets field value
-func (o *PackingOption) SetSupportedShippingConfigurations(v []ShippingConfiguration) {
-	o.SupportedShippingConfigurations = v
-}
-
 func (o PackingOption) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["discounts"] = o.Discounts
@@ -266,7 +239,6 @@ func (o PackingOption) ToMap() (map[string]interface{}, error) {
 	toSerialize["packingOptionId"] = o.PackingOptionId
 	toSerialize["status"] = o.Status
 	toSerialize["supportedConfigurations"] = o.SupportedConfigurations
-	toSerialize["supportedShippingConfigurations"] = o.SupportedShippingConfigurations
 	return toSerialize, nil
 }
 

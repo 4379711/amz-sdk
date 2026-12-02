@@ -6,21 +6,19 @@ import (
 	"github.com/bytedance/sonic"
 )
 
-// ProductLocation The product location of the campaign. - SOLD_ON_AMAZON - For products sold on Amazon websites. - NOT_SOLD_ON_AMAZON - For products not sold on Amazon websites. - SOLD_ON_DTC - Deprecated (For products sold on DTC websites).
+// ProductLocation describes where the products in a campaign are sold.
 type ProductLocation string
 
 // List of ProductLocation
 const (
 	PRODUCTLOCATION_SOLD_ON_AMAZON     ProductLocation = "SOLD_ON_AMAZON"
 	PRODUCTLOCATION_NOT_SOLD_ON_AMAZON ProductLocation = "NOT_SOLD_ON_AMAZON"
-	PRODUCTLOCATION_SOLD_ON_DTC        ProductLocation = "SOLD_ON_DTC"
 )
 
 // All allowed values of ProductLocation enum
 var AllowedProductLocationEnumValues = []ProductLocation{
 	"SOLD_ON_AMAZON",
 	"NOT_SOLD_ON_AMAZON",
-	"SOLD_ON_DTC",
 }
 
 func (v *ProductLocation) UnmarshalJSON(src []byte) error {

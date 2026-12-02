@@ -20,6 +20,8 @@ type Offer struct {
 	ShippingOptions []ShippingOption `json:"shippingOptions,omitempty"`
 	Points          *Points          `json:"points,omitempty"`
 	PrimeDetails    *PrimeDetails    `json:"primeDetails,omitempty"`
+	// Live promotions applicable to the offer.
+	Promotions []Promotion `json:"promotions,omitempty"`
 }
 
 type _Offer Offer
@@ -269,6 +271,32 @@ func (o *Offer) SetPrimeDetails(v PrimeDetails) {
 	o.PrimeDetails = &v
 }
 
+// GetPromotions returns the Promotions field value if set, zero value otherwise.
+func (o *Offer) GetPromotions() []Promotion {
+	if o == nil || o.Promotions == nil {
+		return nil
+	}
+	return o.Promotions
+}
+
+// GetPromotionsOk returns the Promotions field value and whether it is set.
+func (o *Offer) GetPromotionsOk() ([]Promotion, bool) {
+	if o == nil || o.Promotions == nil {
+		return nil, false
+	}
+	return o.Promotions, true
+}
+
+// HasPromotions reports whether Promotions is set.
+func (o *Offer) HasPromotions() bool {
+	return o != nil && o.Promotions != nil
+}
+
+// SetPromotions sets the Promotions field value.
+func (o *Offer) SetPromotions(v []Promotion) {
+	o.Promotions = v
+}
+
 func (o Offer) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["sellerId"] = o.SellerId
@@ -286,6 +314,9 @@ func (o Offer) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.PrimeDetails) {
 		toSerialize["primeDetails"] = o.PrimeDetails
+	}
+	if o.Promotions != nil {
+		toSerialize["promotions"] = o.Promotions
 	}
 	return toSerialize, nil
 }

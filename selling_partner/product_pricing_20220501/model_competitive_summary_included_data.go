@@ -14,6 +14,7 @@ const (
 	COMPETITIVESUMMARYINCLUDEDDATA_FEATURED_BUYING_OPTIONS CompetitiveSummaryIncludedData = "featuredBuyingOptions"
 	COMPETITIVESUMMARYINCLUDEDDATA_REFERENCE_PRICES        CompetitiveSummaryIncludedData = "referencePrices"
 	COMPETITIVESUMMARYINCLUDEDDATA_LOWEST_PRICED_OFFERS    CompetitiveSummaryIncludedData = "lowestPricedOffers"
+	COMPETITIVESUMMARYINCLUDEDDATA_SIMILAR_ITEMS           CompetitiveSummaryIncludedData = "similarItems"
 )
 
 // All allowed values of CompetitiveSummaryIncludedData enum
@@ -21,6 +22,7 @@ var AllowedCompetitiveSummaryIncludedDataEnumValues = []CompetitiveSummaryInclud
 	COMPETITIVESUMMARYINCLUDEDDATA_FEATURED_BUYING_OPTIONS,
 	COMPETITIVESUMMARYINCLUDEDDATA_REFERENCE_PRICES,
 	COMPETITIVESUMMARYINCLUDEDDATA_LOWEST_PRICED_OFFERS,
+	COMPETITIVESUMMARYINCLUDEDDATA_SIMILAR_ITEMS,
 }
 
 func (v *CompetitiveSummaryIncludedData) UnmarshalJSON(src []byte) error {

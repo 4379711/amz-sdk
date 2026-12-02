@@ -68,10 +68,6 @@ type APIClient struct {
 
 	ProductAdsAPI *ProductAdsAPIService
 
-	ReportsAPI *ReportsAPIService
-
-	SnapshotsAPI *SnapshotsAPIService
-
 	TargetingAPI *TargetingAPIService
 
 	TargetingRecommendationsAPI *TargetingRecommendationsAPIService
@@ -107,8 +103,6 @@ func NewAPIClient(cfg *pkg.Configuration) *APIClient {
 	c.NegativeTargetingAPI = (*NegativeTargetingAPIService)(&c.common)
 	c.OptimizationRulesBetaAPI = (*OptimizationRulesBetaAPIService)(&c.common)
 	c.ProductAdsAPI = (*ProductAdsAPIService)(&c.common)
-	c.ReportsAPI = (*ReportsAPIService)(&c.common)
-	c.SnapshotsAPI = (*SnapshotsAPIService)(&c.common)
 	c.TargetingAPI = (*TargetingAPIService)(&c.common)
 	c.TargetingRecommendationsAPI = (*TargetingRecommendationsAPIService)(&c.common)
 

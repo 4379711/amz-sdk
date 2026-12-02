@@ -11,15 +11,10 @@ var _ MappedNullable = &Bidding{}
 type Bidding struct {
 	// Whether to use automatic placement level bid optimization. If set to true, Amazon will automatically set the right placement adjustment and the bidAdjustmentsByPlacement field is ignored. If set to false, the bidAdjustmentsByPlacement field will be used to adjust bid on different placements. If this field is changed from false to true, the bidAdjustmentsByPlacement field will be reset to null.
 	BidOptimization *bool `json:"bidOptimization,omitempty"`
-	// DEPRECATED [PLANNED SHUTOFF DATE 3/31/2024] **Note: This feature has been deprecated and planned to shutoff on 03/31/2024. After the shut off date, we will ignore this field in the request and treat it as null. You will not get an error if you supply this field in the request. Based on customer feedback, we are rethinking this feature in context to Goal based campaigns to help advertiser reach NTB customers at scale with transparent reporting. Meanwhile, if you have any feedback or suggestion related to this feature then please reach out to our customer support teams.  Shopper segment level bid adjustment. When both bidAdjustmentsByPlacement and bidAdjustmentsByShopperSegment are specified, the adjustment will be multiplicative.
-	// Deprecated
-	BidAdjustmentsByShopperSegment []BidAdjustmentByShopperSegment `json:"bidAdjustmentsByShopperSegment,omitempty"`
 	// Shopper cohort based bid adjustments.
 	ShopperCohortBidAdjustments []ShopperCohortBidAdjustment `json:"shopperCohortBidAdjustments,omitempty"`
 	// Placement level bid adjustment. Note that this field can only be set when 'bidOptimization' is set to false.
 	BidAdjustmentsByPlacement []BidAdjustmentByPlacement `json:"bidAdjustmentsByPlacement,omitempty"`
-	// Deprecated
-	BidOptimizationStrategy *BidOptimizationStrategy `json:"bidOptimizationStrategy,omitempty"`
 }
 
 // NewBidding instantiates a new Bidding object
@@ -69,41 +64,6 @@ func (o *Bidding) HasBidOptimization() bool {
 // SetBidOptimization gets a reference to the given bool and assigns it to the BidOptimization field.
 func (o *Bidding) SetBidOptimization(v bool) {
 	o.BidOptimization = &v
-}
-
-// GetBidAdjustmentsByShopperSegment returns the BidAdjustmentsByShopperSegment field value if set, zero value otherwise.
-// Deprecated
-func (o *Bidding) GetBidAdjustmentsByShopperSegment() []BidAdjustmentByShopperSegment {
-	if o == nil || IsNil(o.BidAdjustmentsByShopperSegment) {
-		var ret []BidAdjustmentByShopperSegment
-		return ret
-	}
-	return o.BidAdjustmentsByShopperSegment
-}
-
-// GetBidAdjustmentsByShopperSegmentOk returns a tuple with the BidAdjustmentsByShopperSegment field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-// Deprecated
-func (o *Bidding) GetBidAdjustmentsByShopperSegmentOk() ([]BidAdjustmentByShopperSegment, bool) {
-	if o == nil || IsNil(o.BidAdjustmentsByShopperSegment) {
-		return nil, false
-	}
-	return o.BidAdjustmentsByShopperSegment, true
-}
-
-// HasBidAdjustmentsByShopperSegment returns a boolean if a field has been set.
-func (o *Bidding) HasBidAdjustmentsByShopperSegment() bool {
-	if o != nil && !IsNil(o.BidAdjustmentsByShopperSegment) {
-		return true
-	}
-
-	return false
-}
-
-// SetBidAdjustmentsByShopperSegment gets a reference to the given []BidAdjustmentByShopperSegment and assigns it to the BidAdjustmentsByShopperSegment field.
-// Deprecated
-func (o *Bidding) SetBidAdjustmentsByShopperSegment(v []BidAdjustmentByShopperSegment) {
-	o.BidAdjustmentsByShopperSegment = v
 }
 
 // GetShopperCohortBidAdjustments returns the ShopperCohortBidAdjustments field value if set, zero value otherwise.
@@ -170,57 +130,16 @@ func (o *Bidding) SetBidAdjustmentsByPlacement(v []BidAdjustmentByPlacement) {
 	o.BidAdjustmentsByPlacement = v
 }
 
-// GetBidOptimizationStrategy returns the BidOptimizationStrategy field value if set, zero value otherwise.
-// Deprecated
-func (o *Bidding) GetBidOptimizationStrategy() BidOptimizationStrategy {
-	if o == nil || IsNil(o.BidOptimizationStrategy) {
-		var ret BidOptimizationStrategy
-		return ret
-	}
-	return *o.BidOptimizationStrategy
-}
-
-// GetBidOptimizationStrategyOk returns a tuple with the BidOptimizationStrategy field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-// Deprecated
-func (o *Bidding) GetBidOptimizationStrategyOk() (*BidOptimizationStrategy, bool) {
-	if o == nil || IsNil(o.BidOptimizationStrategy) {
-		return nil, false
-	}
-	return o.BidOptimizationStrategy, true
-}
-
-// HasBidOptimizationStrategy returns a boolean if a field has been set.
-func (o *Bidding) HasBidOptimizationStrategy() bool {
-	if o != nil && !IsNil(o.BidOptimizationStrategy) {
-		return true
-	}
-
-	return false
-}
-
-// SetBidOptimizationStrategy gets a reference to the given BidOptimizationStrategy and assigns it to the BidOptimizationStrategy field.
-// Deprecated
-func (o *Bidding) SetBidOptimizationStrategy(v BidOptimizationStrategy) {
-	o.BidOptimizationStrategy = &v
-}
-
 func (o Bidding) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	if !IsNil(o.BidOptimization) {
 		toSerialize["bidOptimization"] = o.BidOptimization
-	}
-	if !IsNil(o.BidAdjustmentsByShopperSegment) {
-		toSerialize["bidAdjustmentsByShopperSegment"] = o.BidAdjustmentsByShopperSegment
 	}
 	if !IsNil(o.ShopperCohortBidAdjustments) {
 		toSerialize["shopperCohortBidAdjustments"] = o.ShopperCohortBidAdjustments
 	}
 	if !IsNil(o.BidAdjustmentsByPlacement) {
 		toSerialize["bidAdjustmentsByPlacement"] = o.BidAdjustmentsByPlacement
-	}
-	if !IsNil(o.BidOptimizationStrategy) {
-		toSerialize["bidOptimizationStrategy"] = o.BidOptimizationStrategy
 	}
 	return toSerialize, nil
 }

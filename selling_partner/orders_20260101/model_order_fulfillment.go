@@ -16,6 +16,9 @@ type OrderFulfillment struct {
 	FulfillmentServiceLevel *string        `json:"fulfillmentServiceLevel,omitempty"`
 	ShipByWindow            *DateTimeRange `json:"shipByWindow,omitempty"`
 	DeliverByWindow         *DateTimeRange `json:"deliverByWindow,omitempty"`
+	// LabelPrintingWindow starts at the earliest time a shipping label can be printed.
+	LabelPrintingWindow      *DateTimeRange            `json:"labelPrintingWindow,omitempty"`
+	PromiseCalculationInputs *PromiseCalculationInputs `json:"promiseCalculationInputs,omitempty"`
 }
 
 // NewOrderFulfillment instantiates a new OrderFulfillment object
@@ -202,6 +205,12 @@ func (o OrderFulfillment) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.DeliverByWindow) {
 		toSerialize["deliverByWindow"] = o.DeliverByWindow
+	}
+	if !IsNil(o.LabelPrintingWindow) {
+		toSerialize["labelPrintingWindow"] = o.LabelPrintingWindow
+	}
+	if !IsNil(o.PromiseCalculationInputs) {
+		toSerialize["promiseCalculationInputs"] = o.PromiseCalculationInputs
 	}
 	return toSerialize, nil
 }

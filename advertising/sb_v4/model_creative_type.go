@@ -15,6 +15,8 @@ const (
 	CREATIVETYPE_STORE_SPOTLIGHT    CreativeType = "STORE_SPOTLIGHT"
 	CREATIVETYPE_VIDEO              CreativeType = "VIDEO"
 	CREATIVETYPE_BRAND_VIDEO        CreativeType = "BRAND_VIDEO"
+	CREATIVETYPE_AUTO_COLLECTION    CreativeType = "AUTO_COLLECTION"
+	CREATIVETYPE_MANUAL_COLLECTION  CreativeType = "MANUAL_COLLECTION"
 )
 
 // All allowed values of CreativeType enum
@@ -23,6 +25,8 @@ var AllowedCreativeTypeEnumValues = []CreativeType{
 	"STORE_SPOTLIGHT",
 	"VIDEO",
 	"BRAND_VIDEO",
+	"AUTO_COLLECTION",
+	"MANUAL_COLLECTION",
 }
 
 func (v *CreativeType) UnmarshalJSON(src []byte) error {

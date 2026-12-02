@@ -573,16 +573,9 @@ func (a *FbaInboundAPIService) GetShipmentItemsExecute(r ApiGetShipmentItemsRequ
 }
 
 type ApiGetShipmentItemsByShipmentIdRequest struct {
-	ctx           context.Context
-	ApiService    *FbaInboundAPIService
-	shipmentId    string
-	marketplaceId *string
-}
-
-// Deprecated. Do not use.
-func (r ApiGetShipmentItemsByShipmentIdRequest) MarketplaceId(marketplaceId string) ApiGetShipmentItemsByShipmentIdRequest {
-	r.marketplaceId = &marketplaceId
-	return r
+	ctx        context.Context
+	ApiService *FbaInboundAPIService
+	shipmentId string
 }
 
 func (r ApiGetShipmentItemsByShipmentIdRequest) Execute() (*GetShipmentItemsResponse, *http.Response, error) {
@@ -637,9 +630,6 @@ func (a *FbaInboundAPIService) GetShipmentItemsByShipmentIdExecute(r ApiGetShipm
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
 
-	if r.marketplaceId != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "MarketplaceId", r.marketplaceId, "", "")
-	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 

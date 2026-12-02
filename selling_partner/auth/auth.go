@@ -49,6 +49,36 @@ type SpAuth struct {
 	*Token
 }
 
+type grantlessScopeKey struct{}
+
+// WithGrantlessScope requests an LWA client-credentials token for scope when the
+// request uses the SP-API auth transport. An access token supplied in the request context takes precedence.
+func WithGrantlessScope(ctx context.Context, scope string) context.Context {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	return context.WithValue(ctx, grantlessScopeKey{}, scope)
+}
+
+func grantlessScope(ctx context.Context) string {
+	scope, _ := ctx.Value(grantlessScopeKey{}).(string)
+	return scope
+}
+
+func (a *SpAuth) refreshToken() string {
+	if a.Token == nil {
+		return ""
+	}
+	return a.Token.RefreshToken
+}
+
+func (a *SpAuth) accessTokenCacheKey(scope string) string {
+	if scope != "" {
+		return "\x00client_credentials\x00" + a.GetLwaTokenEndpoint() + "\x00" + a.ClientID + "\x00" + scope
+	}
+	return a.refreshToken()
+}
+
 func (c *App) String() string {
 	return fmt.Sprintf("AppID: %s\nClientID: %s\nClientSecret: %s\nRedirectURL: %s", c.AppID, c.ClientID, c.ClientSecret, c.RedirectURL)
 }
@@ -172,17 +202,34 @@ func (a *SpAuth) GetDataEndpoint() string {
 // 因此并发路径统一用这个纯函数拿结果,写共享状态的责任交给 cache.Put。
 func (a *SpAuth) fetchAccessToken(ctx context.Context) (*Token, error) {
 	endpoint := a.GetLwaTokenEndpoint()
-	reqBody, _ := sonic.Marshal(map[string]string{
-		"grant_type":    "refresh_token",
-		"refresh_token": a.RefreshToken,
-		"client_id":     a.ClientID,
-		"client_secret": a.ClientSecret,
-	})
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(reqBody))
+	var body io.Reader
+	contentType := "application/json"
+	if scope := grantlessScope(ctx); scope != "" {
+		form := url.Values{
+			"grant_type":    {"client_credentials"},
+			"scope":         {scope},
+			"client_id":     {a.ClientID},
+			"client_secret": {a.ClientSecret},
+		}
+		body = strings.NewReader(form.Encode())
+		contentType = "application/x-www-form-urlencoded"
+	} else {
+		reqBody, err := sonic.Marshal(map[string]string{
+			"grant_type":    "refresh_token",
+			"refresh_token": a.refreshToken(),
+			"client_id":     a.ClientID,
+			"client_secret": a.ClientSecret,
+		})
+		if err != nil {
+			return nil, err
+		}
+		body = bytes.NewReader(reqBody)
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, body)
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Content-Type", contentType)
 	resp, err := pkg.DefaultClient.Do(req)
 	if resp != nil {
 		defer resp.Body.Close()
@@ -429,18 +476,23 @@ func (h *headerInjector) acquireAccessToken(ctx context.Context, reason string) 
 	if err := ctx.Err(); err != nil {
 		return "", err
 	}
-	if tk := cache.Get(h.auth.RefreshToken); tk != "" {
+	scope := grantlessScope(ctx)
+	key := h.auth.accessTokenCacheKey(scope)
+	if tk := cache.Get(key); tk != "" {
 		return tk, nil
 	}
-	result := refreshFlight.DoChan(h.auth.RefreshToken, func() (any, error) {
+	result := refreshFlight.DoChan(key, func() (any, error) {
 		// double-check:等锁期间可能已被其它 goroutine 刷好
-		if cached := cache.Get(h.auth.RefreshToken); cached != "" {
+		if cached := cache.Get(key); cached != "" {
 			return cached, nil
 		}
 		// 刷新由所有等待者共享,单个请求取消不应中止其它请求需要的刷新。
 		refreshCtx, cancel := context.WithTimeout(context.Background(), tokenRefreshTimeout)
 		defer cancel()
-		rtSuffix := pkg.TokenSuffix(h.auth.RefreshToken)
+		if scope != "" {
+			refreshCtx = WithGrantlessScope(refreshCtx, scope)
+		}
+		rtSuffix := pkg.TokenSuffix(h.auth.refreshToken())
 		pkg.OnTokenRefresh(pkg.TokenRefreshEvent{
 			Service:            "selling_partner",
 			RefreshTokenSuffix: rtSuffix,
@@ -466,7 +518,7 @@ func (h *headerInjector) acquireAccessToken(ctx context.Context, reason string) 
 		if err != nil {
 			return "", err
 		}
-		return cache.Put(h.auth.RefreshToken, pkg.CacheItem{
+		return cache.Put(key, pkg.CacheItem{
 			AccessToken:            t.AccessToken,
 			AccessTokenExpiredTime: t.ExpiresAt,
 		}), nil
@@ -517,7 +569,7 @@ func (h *headerInjector) RoundTrip(req *http.Request) (*http.Response, error) {
 			pkg.DefaultLogger.Warn("sp api request network error",
 				"method", req.Method,
 				"url", req.URL.String(),
-				"rt_suffix", pkg.TokenSuffix(h.auth.RefreshToken),
+				"rt_suffix", pkg.TokenSuffix(h.auth.refreshToken()),
 				"error", err.Error())
 		}
 		return resp, err
@@ -533,7 +585,7 @@ func (h *headerInjector) RoundTrip(req *http.Request) (*http.Response, error) {
 	}
 	event := pkg.AuthRetryEvent{
 		Service:                 "selling_partner",
-		RefreshTokenSuffix:      pkg.TokenSuffix(h.auth.RefreshToken),
+		RefreshTokenSuffix:      pkg.TokenSuffix(h.auth.refreshToken()),
 		Method:                  req.Method,
 		URL:                     req.URL.String(),
 		FirstStatus:             resp.StatusCode,
@@ -554,7 +606,7 @@ func (h *headerInjector) RoundTrip(req *http.Request) (*http.Response, error) {
 
 	// 只在 cache 里仍是"刚刚失败的那个 token"时才失效,避免并发重试场景
 	// 把别的 goroutine 刚刷出来的新 token 误删,触发冗余 LwA 刷新。
-	cache.InvalidateIfMatch(h.auth.RefreshToken, tk)
+	cache.InvalidateIfMatch(h.auth.accessTokenCacheKey(grantlessScope(ctx)), tk)
 	newTk, err := h.acquireAccessToken(ctx, "401-retry")
 	if err != nil {
 		if retryReq.Body != nil {
@@ -599,6 +651,8 @@ func shouldRetryAuthExpired(resp *http.Response) (matched bool, body []byte) {
 	switch {
 	// SP API 经典响应:"The access token you provided has expired."
 	case strings.Contains(lo, "access token") && strings.Contains(lo, "expired"):
+		return true, body
+	case strings.Contains(lo, `"invalid_authentication_token"`):
 		return true, body
 	// 跨域名调用(SP API 的报表下载)可能出现广告 API 的措辞
 	case strings.Contains(lo, "invalid token"), strings.Contains(lo, "invalid_token"):

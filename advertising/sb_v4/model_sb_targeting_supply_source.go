@@ -6,19 +6,17 @@ import (
 	"github.com/bytedance/sonic"
 )
 
-// SBTargetingSupplySource [UPDATE: As of 05/28/2024, `STREAMING_VIDEO` is deprecated].   The supply source where the target will be used. Use `AMAZON` for placements on Amazon website. Use `STREAMING_VIDEO` for off-site video placements such as IMDb TV.
+// SBTargetingSupplySource identifies the placements where a target can run.
 type SBTargetingSupplySource string
 
 // List of SBTargetingSupplySource
 const (
-	SBTARGETINGSUPPLYSOURCE_AMAZON          SBTargetingSupplySource = "AMAZON"
-	SBTARGETINGSUPPLYSOURCE_STREAMING_VIDEO SBTargetingSupplySource = "STREAMING_VIDEO"
+	SBTARGETINGSUPPLYSOURCE_AMAZON SBTargetingSupplySource = "AMAZON"
 )
 
 // All allowed values of SBTargetingSupplySource enum
 var AllowedSBTargetingSupplySourceEnumValues = []SBTargetingSupplySource{
 	"AMAZON",
-	"STREAMING_VIDEO",
 }
 
 func (v *SBTargetingSupplySource) UnmarshalJSON(src []byte) error {

@@ -45,6 +45,12 @@ func TestShouldRetryAuthExpired_SPAPI(t *testing.T) {
 			want:   true,
 		},
 		{
+			name:   "Tracking API token 失效",
+			status: 401,
+			body:   `{"errors":[{"code":"INVALID_AUTHENTICATION_TOKEN","message":"Authentication token is missing or invalid."}]}`,
+			want:   true,
+		},
+		{
 			name:   "2xx 响应不重试",
 			status: 200,
 			body:   `{"ok":true}`,

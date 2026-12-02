@@ -11,7 +11,7 @@ var _ MappedNullable = &DeliveryWindowOption{}
 
 // DeliveryWindowOption Contains information pertaining to a delivery window option.
 type DeliveryWindowOption struct {
-	// Identifies type of Delivery Window Availability. Values: `AVAILABLE`, `CONGESTED`
+	// The type of delivery window availability. Values: `AVAILABLE`, `BLOCKED`, `CONGESTED`, `DISCOUNTED`.
 	AvailabilityType string `json:"availabilityType"`
 	// Identifier of a delivery window option. A delivery window option represent one option for when a shipment is expected to be delivered.
 	DeliveryWindowOptionId string `json:"deliveryWindowOptionId" validate:"regexp=^[a-zA-Z0-9-]*$"`
@@ -21,6 +21,8 @@ type DeliveryWindowOption struct {
 	StartDate time.Time `json:"startDate"`
 	// The time at which this window delivery option is no longer valid. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with pattern `yyyy-MM-ddTHH:mmZ`.
 	ValidUntil time.Time `json:"validUntil"`
+	// Discounts for the delivery window option.
+	Discounts []Incentive `json:"discounts,omitempty"`
 }
 
 type _DeliveryWindowOption DeliveryWindowOption
@@ -167,6 +169,32 @@ func (o *DeliveryWindowOption) SetValidUntil(v time.Time) {
 	o.ValidUntil = v
 }
 
+// GetDiscounts returns the Discounts field value if set, zero value otherwise.
+func (o *DeliveryWindowOption) GetDiscounts() []Incentive {
+	if o == nil || o.Discounts == nil {
+		return nil
+	}
+	return o.Discounts
+}
+
+// GetDiscountsOk returns the Discounts field value and whether it is set.
+func (o *DeliveryWindowOption) GetDiscountsOk() ([]Incentive, bool) {
+	if o == nil || o.Discounts == nil {
+		return nil, false
+	}
+	return o.Discounts, true
+}
+
+// HasDiscounts reports whether Discounts is set.
+func (o *DeliveryWindowOption) HasDiscounts() bool {
+	return o != nil && o.Discounts != nil
+}
+
+// SetDiscounts sets the Discounts field value.
+func (o *DeliveryWindowOption) SetDiscounts(v []Incentive) {
+	o.Discounts = v
+}
+
 func (o DeliveryWindowOption) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["availabilityType"] = o.AvailabilityType
@@ -174,6 +202,9 @@ func (o DeliveryWindowOption) ToMap() (map[string]interface{}, error) {
 	toSerialize["endDate"] = o.EndDate
 	toSerialize["startDate"] = o.StartDate
 	toSerialize["validUntil"] = o.ValidUntil
+	if o.Discounts != nil {
+		toSerialize["discounts"] = o.Discounts
+	}
 	return toSerialize, nil
 }
 

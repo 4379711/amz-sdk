@@ -21,6 +21,8 @@ type CompetitiveSummaryResponseBody struct {
 	ReferencePrices []ReferencePrice `json:"referencePrices,omitempty"`
 	// A list of error responses that are returned when a request is unsuccessful.
 	Errors []Error `json:"errors,omitempty"`
+	// The groups of similar items for the ASIN and marketplace.
+	SimilarItems []SimilarItems `json:"similarItems,omitempty"`
 }
 
 type _CompetitiveSummaryResponseBody CompetitiveSummaryResponseBody
@@ -220,6 +222,32 @@ func (o *CompetitiveSummaryResponseBody) SetErrors(v []Error) {
 	o.Errors = v
 }
 
+// GetSimilarItems returns the SimilarItems field value if set, zero value otherwise.
+func (o *CompetitiveSummaryResponseBody) GetSimilarItems() []SimilarItems {
+	if o == nil || o.SimilarItems == nil {
+		return nil
+	}
+	return o.SimilarItems
+}
+
+// GetSimilarItemsOk returns the SimilarItems field value and whether it is set.
+func (o *CompetitiveSummaryResponseBody) GetSimilarItemsOk() ([]SimilarItems, bool) {
+	if o == nil || o.SimilarItems == nil {
+		return nil, false
+	}
+	return o.SimilarItems, true
+}
+
+// HasSimilarItems reports whether SimilarItems is set.
+func (o *CompetitiveSummaryResponseBody) HasSimilarItems() bool {
+	return o != nil && o.SimilarItems != nil
+}
+
+// SetSimilarItems sets the SimilarItems field value.
+func (o *CompetitiveSummaryResponseBody) SetSimilarItems(v []SimilarItems) {
+	o.SimilarItems = v
+}
+
 func (o CompetitiveSummaryResponseBody) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["asin"] = o.Asin
@@ -235,6 +263,9 @@ func (o CompetitiveSummaryResponseBody) ToMap() (map[string]interface{}, error) 
 	}
 	if !IsNil(o.Errors) {
 		toSerialize["errors"] = o.Errors
+	}
+	if o.SimilarItems != nil {
+		toSerialize["similarItems"] = o.SimilarItems
 	}
 	return toSerialize, nil
 }

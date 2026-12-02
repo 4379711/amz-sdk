@@ -8,7 +8,7 @@
 
 [![Go](https://img.shields.io/badge/Go-1.26%2B-00ADD8?logo=go)](https://go.dev/)
 [![Amazon Ads](https://img.shields.io/badge/Amazon%20Ads-SP%20%C2%B7%20SB%20%C2%B7%20SD-FF9900)](https://advertising.amazon.com/API/docs/en-us/)
-[![Selling Partner](https://img.shields.io/badge/SP--API-v0%20%C2%B7%20v3-FF9900)](https://developer-docs.amazon.com/sp-api/)
+[![Selling Partner](https://img.shields.io/badge/Amazon-Selling%20Partner%20API-FF9900)](https://developer-docs.amazon.com/sp-api/)
 
 </div>
 
@@ -36,8 +36,8 @@
 
 `amzsdk` is a Go SDK that ships **two large families of Amazon HTTP APIs** behind one consistent client surface:
 
-- **Amazon Ads** — Sponsored Products v3, Sponsored Brands v4, Sponsored Display v1, Profiles v2, Reports v3, Portfolios, Product Metadata / Eligibility, AMS.
-- **Selling Partner (SP-API)** — Orders (v0 + 2026), Inventory, Reports, Catalog, Listings, Feeds, FBA Inbound (incl. 2024 redesign), Finances v0 + 2024, Pricing, Promotions, Shipping, Easy Ship, A+ Content, Messaging, Notifications, Vendor APIs, and more — 40+ generated client packages.
+- **Amazon Ads** — Sponsored Products v3, Sponsored Brands v3 and v4, Sponsored Display v1, Profiles v2, Unified Reporting, Amazon Marketing Stream v2, and entity exports.
+- **Selling Partner (SP-API)** — Orders, Inventory, Reports, Catalog, Listings, Feeds, Fulfillment Inbound and Outbound, Finances, Pricing, Promotions, Shipping, Tracking, Easy Ship, A+ Content, Messaging, Notifications, Vendor APIs, and more.
 
 Internally both stacks share the same:
 
@@ -64,7 +64,7 @@ The SDK is designed to be embedded in any Go service that needs to talk to selle
 
 ### Generated client surface
 
-The `advertising/sp_v3`, `sb_v4`, `sd_v1`, `report_v3`, and most `selling_partner/*` packages are generated from the official Amazon OpenAPI specs (lightly post-processed). You get strongly-typed request builders, response models, and `Execute()` methods — no hand-rolled marshalling.
+Most clients are generated from Amazon's OpenAPI specs. Client packages use typed request builders, response models, and `Execute()` methods.
 
 ### Drop-in observability
 
@@ -93,24 +93,27 @@ Typical use: forward both events into your own logger (logrus / slog / zap), key
 | `profiles_v2`            | Profiles API (entity / advertiser context).                                                     |
 | `portfolios_v3`          | Portfolios CRUD.                                                                                |
 | `sp_v3`                  | **Sponsored Products v3** — Campaigns, Ad groups, Keywords, Product Ads, Targets, Negatives, Budget rules, Optimization rules, Recommendations. |
-| `sb_v4`                  | Sponsored Brands v4.                                                                            |
-| `sd_v1`                  | Sponsored Display v1.                                                                           |
-| `report_v3`              | Async ads reports — request, download URL, presigned GZIP fetch.                                |
+| `sb_v3`                  | Sponsored Brands keywords, negative keywords, and bid recommendations.                         |
+| `sb_v4`                  | Sponsored Brands campaigns, ad groups, ads, creatives, and Manual Collection / Auto Collection ads. |
+| `sd_v1`                  | Sponsored Display campaign management, targeting, and creatives. Use `report_v1` for performance data and `exports` for entity snapshots. |
+| `report_v1`              | Unified Reporting. Create, retrieve, and delete asynchronous reports.                           |
 | `product_metadata`       | Product Selector — picks ad-eligible products for a campaign.                                   |
 | `product_eligibility`    | ASIN / SKU eligibility checks for SP / SB / SD.                                                 |
-| `ams`                    | Amazon Marketing Stream subscriptions.                                                          |
+| `ams_v2`                 | Amazon Marketing Stream v2 subscription management.                                            |
+| `exports`                | Create and retrieve campaign, ad group, target, and ad exports.                                |
 
 ### Selling Partner API (`selling_partner/`)
 
-40+ generated packages spanning the public SP-API. Highlights:
+Selected packages for the public SP-API.
 
 - **Catalog & Listings** — `catalog_items_20220401`, `listings_items_20210801`, `listings_restrictions_20210801`, `definitions_product_types_20200901`.
-- **Orders & Fulfillment** — `orders_v0`, `orders_20260101` (2026 redesign), `fulfillment_inbound_v0`, `fulfillment_inbound_20240320` (new design), `fulfillment_outbound_20200701`, `merchant_fulfillment_v0`, `shipping`, `shipping_v2`, `easy_ship_20220323`.
+- **Orders** — `orders_20260101` for order searches and details, with shipment updates and regulated order operations in `orders_v0`.
+- **Fulfillment & Tracking** — `fulfillment_inbound_v0`, `fulfillment_inbound_20240320`, `fulfillment_outbound_20200701`, `fulfillment_outbound_20260704`, `merchant_fulfillment_v0`, `shipping`, `shipping_v2`, `easy_ship_20220323`, and `tracking_20260130`.
 - **Inventory & FBA** — `fba_inventory`, `fba_inbound`, `awd_20240509`, `replenishment20221107`, `supply_sources_20200701`.
 - **Reports & Feeds** — `reports_20210630`, `feeds_20210630`, `data_kiosk_20231115`.
 - **Pricing & Fees** — `product_pricing_v0`, `product_pricing_20220501`, `product_fees_v0`.
 - **Promotions** — `promotions_20251201` (coupons, deals, price discounts, basket-building promotions).
-- **Finances** — `finances_v0`, `finances_20240619`, `invoices_api_model_20240619`, `transfers_20240601`, `seller_wallet_20240301`.
+- **Finances** — `finances_20240619` for transactions, balances, and summaries, with `ListFinancialEventGroups` in `finances_v0`. Also available are `invoices_api_model_20240619`, `transfers_20240601`, and `seller_wallet_20240301`.
 - **Vendor APIs** — `vendor_direct_fulfillment_*`, `vendor_invoices`, `vendor_orders`, `vendor_shipments`, `vendor_transaction_status`.
 - **Notifications, Messaging, Tokens, Sellers, Sales, Application** — the small but essential helpers.
 
@@ -127,18 +130,23 @@ amzsdk/
 │   ├── profiles_v2/
 │   ├── portfolios_v3/
 │   ├── sp_v3/                # Sponsored Products v3 (largest module)
+│   ├── sb_v3/
 │   ├── sb_v4/
 │   ├── sd_v1/
-│   ├── report_v3/
+│   ├── report_v1/
 │   ├── product_metadata/
 │   ├── product_eligibility/
-│   └── ams/
+│   ├── ams_v2/
+│   └── exports/
 ├── selling_partner/
 │   ├── auth/                 # LwA + Bearer client for SP-API (Beta / AppID-aware)
 │   ├── orders_v0/
 │   ├── orders_20260101/
 │   ├── fba_inventory/
 │   ├── fulfillment_inbound_20240320/
+│   ├── fulfillment_outbound_20260704/
+│   ├── tracking_20260130/
+│   ├── finances_20240619/
 │   ├── reports_20210630/
 │   ├── listings_items_20210801/
 │   ├── promotions_20251201/
@@ -178,7 +186,7 @@ import (
     "github.com/4379711/amz-sdk/advertising/sp_v3"
 
     spAuth "github.com/4379711/amz-sdk/selling_partner/auth"
-    "github.com/4379711/amz-sdk/selling_partner/orders_v0"
+    "github.com/4379711/amz-sdk/selling_partner/orders_20260101"
 )
 ```
 
@@ -359,7 +367,7 @@ func ListCampaigns(ctx context.Context, profileID string) error {
 }
 ```
 
-### Selling Partner — list orders since yesterday
+### Selling Partner — list orders placed in the last 24 hours
 
 ```go
 import (
@@ -368,7 +376,7 @@ import (
     "time"
 
     spAuth "github.com/4379711/amz-sdk/selling_partner/auth"
-    "github.com/4379711/amz-sdk/selling_partner/orders_v0"
+    "github.com/4379711/amz-sdk/selling_partner/orders_20260101"
     "github.com/4379711/amz-sdk/pkg"
 )
 
@@ -389,16 +397,26 @@ func ListOrders(ctx context.Context) error {
     }
 
     cfg := pkg.NewConfiguration(auth)
-    client := orders_v0.NewAPIClient(cfg)
+    client := orders_20260101.NewAPIClient(cfg)
+    req := client.OrdersAPI.SearchOrders(ctx).
+        MarketplaceIds([]string{pkg.MarketplaceMap["US"]}).
+        CreatedAfter(time.Now().UTC().Add(-24 * time.Hour))
 
-    req := client.OrdersV0API.GetOrders(ctx, []string{pkg.MarketplaceMap["US"]}).
-        CreatedAfter(time.Now().Add(-24 * time.Hour).UTC().Format(time.RFC3339))
-
-    resp, _, err := req.Execute()
-    if err != nil {
-        return fmt.Errorf("list orders: %w", err)
+    count := 0
+    for {
+        resp, _, err := req.Execute()
+        if err != nil {
+            return fmt.Errorf("list orders: %w", err)
+        }
+        count += len(resp.GetOrders())
+        pagination := resp.GetPagination()
+        nextToken := pagination.GetNextToken()
+        if nextToken == "" {
+            break
+        }
+        req = req.PaginationToken(nextToken)
     }
-    fmt.Printf("got %d orders\n", len(resp.GetPayload().Orders))
+    fmt.Printf("got %d orders\n", count)
     return nil
 }
 ```
@@ -412,9 +430,13 @@ The two snippets above share the same template — build an `*Auth`, hand it to 
 | List ad profiles for the seller     | `advertising/profiles_v2`                     | `client.ProfilesAPI.ListProfiles(ctx).Execute()`                           |
 | List portfolios                     | `advertising/portfolios_v3`                   | `client.PortfoliosAPI.ListPortfolios(ctx).Execute()`                       |
 | Mutate campaigns / ad groups / keywords | `advertising/sp_v3`                       | `client.{Campaigns,AdGroups,Keywords}API.{Create,Update,Delete}…`          |
-| Pull a Sponsored Products report (async) | `advertising/report_v3`                  | `CreateAsyncReport` → poll `GetAsyncReport` → fetch `Url` (GZIP)           |
+| Download an asynchronous ads report | `advertising/report_v1`                       | `ReportsAPI.CreateReport` → poll `RetrieveReport` → download `CompletedReportParts` URLs |
+| Export current ad entities          | `advertising/exports`                         | `ExportsAPI.CampaignExport` (or ad group, target, or ad export) → `GetExport` |
+| Manage Marketing Stream subscriptions | `advertising/ams_v2`                       | `StreamSubscriptionsAPI.CreateStreamSubscription(ctx)…`                   |
 | Check ASIN ad-eligibility           | `advertising/product_eligibility`             | `client.ProductEligibilityAPI.ProductEligibility(ctx)...Execute()`         |
-| List SP-API orders                  | `selling_partner/orders_v0`                   | `client.OrdersV0API.GetOrders(ctx, marketplaceIds)…`                       |
+| List SP-API orders                  | `selling_partner/orders_20260101`             | `client.OrdersAPI.SearchOrders(ctx)…`                                    |
+| Track a US shipment                 | `selling_partner/tracking_20260130`           | `client.TrackingAPI.GetShipmentTracking(ctx).Id(id).Execute()`           |
+| Query transactions, balances, or summaries | `selling_partner/finances_20240619`   | `DefaultAPI.ListTransactions`, `ListBalances`, `ListSummary`               |
 | Pull an FBA inventory snapshot      | `selling_partner/fba_inventory`               | `client.FbaInventoryAPI.GetInventorySummaries(ctx)…`                       |
 | Request a Selling Partner report    | `selling_partner/reports_20210630`            | `client.ReportsAPI.CreateReport(ctx)…` → `GetReport` → `GetReportDocument` |
 | Submit a feed                       | `selling_partner/feeds_20210630`              | `client.FeedsAPI.CreateFeedDocument` → upload → `CreateFeed`               |
@@ -474,7 +496,7 @@ Splitting these into two repos forces every consumer to re-implement the shared 
 
 - For the current version, refer to the [releases](https://github.com/4379711/amz-sdk/releases) / [tags](https://github.com/4379711/amz-sdk/tags) page and pin the latest published tag — this README intentionally does not hardcode a version number.
 - The `pkg.IAuth` contract and the `OnTokenRefresh` / `OnAuthRetry` event shapes are considered **stable**. Breaking changes here will get a major-version bump and a migration note in the release.
-- The generated `advertising/*` and `selling_partner/*` packages track Amazon's OpenAPI specs. When Amazon releases a new dated version (e.g. `fulfillment_inbound_20240320` superseding `fulfillment_inbound_v0`), `amzsdk` adds the new package as a sibling rather than replacing the old one — your code keeps compiling.
+- Dated Amazon API versions have separate packages. See the migration guide for SDK packages and operations removed following Amazon's deprecations. [MIGRATION.md](./MIGRATION.md)
 - Always pin a specific tag in your downstream `go.mod`. Tracking `main` is fine for development but not recommended for production deploys.
 
 ---

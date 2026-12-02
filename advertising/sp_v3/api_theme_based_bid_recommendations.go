@@ -70,7 +70,7 @@ func (a *ThemeBasedBidRecommendationsAPIService) GetThemeBasedBidRecommendationF
 	localVarFormParams := url.Values{}
 
 	// to determine the Content-Type header
-	localVarHTTPContentTypes := []string{"application/vnd.spthemebasedbidrecommendation.v4+json", "application/vnd.spthemebasedbidrecommendation.v3+json"}
+	localVarHTTPContentTypes := []string{"application/vnd.spthemebasedbidrecommendation.v4+json"}
 
 	// set Content-Type header
 	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
@@ -79,7 +79,7 @@ func (a *ThemeBasedBidRecommendationsAPIService) GetThemeBasedBidRecommendationF
 	}
 
 	// to determine the Accept header
-	localVarHTTPHeaderAccepts := []string{"application/vnd.spthemebasedbidrecommendation.v4+json", "application/vnd.spthemebasedbidrecommendation.v3+json"}
+	localVarHTTPHeaderAccepts := []string{"application/vnd.spthemebasedbidrecommendation.v4+json"}
 
 	// set Accept header
 	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)

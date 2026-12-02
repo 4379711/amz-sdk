@@ -29,6 +29,8 @@ type Address struct {
 	PostalCode string `json:"postalCode"`
 	// The state or province code.
 	StateOrProvinceCode *string `json:"stateOrProvinceCode,omitempty"`
+	// The district or county.
+	DistrictOrCounty *string `json:"districtOrCounty,omitempty"`
 }
 
 type _Address Address
@@ -335,6 +337,32 @@ func (o *Address) SetStateOrProvinceCode(v string) {
 	o.StateOrProvinceCode = &v
 }
 
+// GetDistrictOrCounty returns the DistrictOrCounty field value if set, zero value otherwise.
+func (o *Address) GetDistrictOrCounty() string {
+	if o == nil || o.DistrictOrCounty == nil {
+		return ""
+	}
+	return *o.DistrictOrCounty
+}
+
+// GetDistrictOrCountyOk returns the DistrictOrCounty field value and whether it is set.
+func (o *Address) GetDistrictOrCountyOk() (*string, bool) {
+	if o == nil || o.DistrictOrCounty == nil {
+		return nil, false
+	}
+	return o.DistrictOrCounty, true
+}
+
+// HasDistrictOrCounty reports whether DistrictOrCounty is set.
+func (o *Address) HasDistrictOrCounty() bool {
+	return o != nil && o.DistrictOrCounty != nil
+}
+
+// SetDistrictOrCounty sets the DistrictOrCounty field value.
+func (o *Address) SetDistrictOrCounty(v string) {
+	o.DistrictOrCounty = &v
+}
+
 func (o Address) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["addressLine1"] = o.AddressLine1
@@ -356,6 +384,9 @@ func (o Address) ToMap() (map[string]interface{}, error) {
 	toSerialize["postalCode"] = o.PostalCode
 	if !IsNil(o.StateOrProvinceCode) {
 		toSerialize["stateOrProvinceCode"] = o.StateOrProvinceCode
+	}
+	if o.DistrictOrCounty != nil {
+		toSerialize["districtOrCounty"] = o.DistrictOrCounty
 	}
 	return toSerialize, nil
 }

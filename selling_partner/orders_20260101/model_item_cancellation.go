@@ -9,7 +9,8 @@ var _ MappedNullable = &ItemCancellation{}
 
 // ItemCancellation The cancellation information of the order item.
 type ItemCancellation struct {
-	CancellationRequest *ItemCancellationRequest `json:"cancellationRequest,omitempty"`
+	CancellationRequest   *ItemCancellationRequest   `json:"cancellationRequest,omitempty"`
+	CancellationExecution *ItemCancellationExecution `json:"cancellationExecution,omitempty"`
 }
 
 // NewItemCancellation instantiates a new ItemCancellation object
@@ -65,6 +66,9 @@ func (o ItemCancellation) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	if !IsNil(o.CancellationRequest) {
 		toSerialize["cancellationRequest"] = o.CancellationRequest
+	}
+	if !IsNil(o.CancellationExecution) {
+		toSerialize["cancellationExecution"] = o.CancellationExecution
 	}
 	return toSerialize, nil
 }
